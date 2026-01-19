@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SM Stream - Video Plattform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #0f0f0f;
+            color: white;
+            font-family: 'Roboto', Arial, sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0f0f0f;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3f3f3f;
+            border-radius: 10px;
+        }
+        .video-container {
+            aspect-ratio: 16 / 9;
+            background-color: black;
+        }
+        /* Dropdown Animation */
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            margin-top: 8px;
+            background-color: #282828;
+            border: 1px solid #3f3f3f;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            z-index: 100;
+            min-width: 240px;
+        }
+        .dropdown-content.show {
+            display: block;
+        }
+    </style>
+</head>
+<body class="custom-scrollbar">
+
+    <!-- Header / Navigation -->
+    <nav class="fixed top-0 w-full bg-[#0f0f0f] flex items-center justify-between px-4 py-2 z-50">
+        <div class="flex items-center gap-4">
+            <button class="p-2 hover:bg-zinc-800 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg>
+            </button>
+            <div class="flex items-center gap-1 cursor-pointer">
+                <div class="bg-red-600 p-1 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="m6 19 9-7-9-7v14z"></path></svg>
+                </div>
+                <span class="text-xl font-bold tracking-tighter">SM Stream</span>
+            </div>
+        </div>
+
+        <div class="hidden md:flex items-center flex-1 max-w-[600px] ml-10">
+            <div class="flex w-full">
+                <input type="text" placeholder="Suchen" class="w-full bg-zinc-900 border border-zinc-800 rounded-l-full px-4 py-2 focus:border-blue-500 outline-none">
+                <button class="bg-zinc-800 border border-l-0 border-zinc-800 px-5 rounded-r-full hover:bg-zinc-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                </button>
+            </div>
+            <button class="ml-4 p-2 bg-zinc-900 hover:bg-zinc-800 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>
+            </button>
+        </div>
+
+        <div class="flex items-center gap-3 relative">
+            <button class="p-2 hover:bg-zinc-800 rounded-full"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l5 5-5 5"></path><path d="M4 4v7a4 4 0 0 0 4 4h12"></path></svg></button>
+            
+            <!-- Notification Button & Dropdown -->
+            <div class="relative">
+                <button onclick="toggleDropdown('notifDropdown')" class="p-2 hover:bg-zinc-800 rounded-full relative">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+                    <span class="absolute top-1 right-1 bg-red-600 text-[10px] w-4 h-4 rounded-full flex items-center justify-center border-2 border-[#0f0f0f]">2</span>
+                </button>
+                <div id="notifDropdown" class="dropdown-content">
+                    <div class="p-4 border-b border-zinc-700 font-bold">Benachrichtigungen</div>
+                    <div class="max-h-80 overflow-y-auto">
+                        <div class="p-3 flex gap-3 hover:bg-zinc-700 cursor-pointer">
+                            <div class="w-10 h-10 rounded-full bg-red-600 flex-shrink-0"></div>
+                            <div>
+                                <p class="text-sm"><b>SM Dev Channel</b> hat ein neues Video hochgeladen: "React Masterclass".</p>
+                                <p class="text-xs text-zinc-400 mt-1">vor 10 Minuten</p>
+                            </div>
+                        </div>
+                        <div class="p-3 flex gap-3 hover:bg-zinc-700 cursor-pointer border-t border-zinc-800">
+                            <div class="w-10 h-10 rounded-full bg-blue-600 flex-shrink-0"></div>
+                            <div>
+                                <p class="text-sm">Jemand hat auf deinen Kommentar geantwortet.</p>
+                                <p class="text-xs text-zinc-400 mt-1">vor 1 Stunde</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Button & Dropdown -->
+            <div class="relative">
+                <button onclick="toggleDropdown('profileDropdown')" class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-sm font-bold hover:ring-4 hover:ring-zinc-800 transition-all">U</button>
+                <div id="profileDropdown" class="dropdown-content">
+                    <div class="p-4 flex gap-4 items-center border-b border-zinc-700">
+                        <div class="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center font-bold">U</div>
+                        <div>
+                            <p class="font-bold">User Name</p>
+                            <p class="text-xs text-zinc-400">@username123</p>
+                            <a href="#" class="text-blue-500 text-xs mt-1 block">Konto verwalten</a>
+                        </div>
+                    </div>
+                    <div class="py-2">
+                        <button class="w-full text-left px-4 py-2 hover:bg-zinc-700 flex items-center gap-3 text-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            Mein Kanal
+                        </button>
+                        <button class="w-full text-left px-4 py-2 hover:bg-zinc-700 flex items-center gap-3 text-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                            Einstellungen
+                        </button>
+                        <hr class="border-zinc-700 my-1">
+                        <button class="w-full text-left px-4 py-2 hover:bg-zinc-700 flex items-center gap-3 text-sm text-red-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
+                            Abmelden
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-16 px-4 lg:px-10 flex flex-col lg:flex-row gap-6 max-w-[1800px] mx-auto">
+        
+        <!-- Video Section (Links) -->
+        <div class="flex-1">
+            <!-- Video Player Placeholder -->
+            <div class="video-container rounded-xl overflow-hidden shadow-2xl relative group">
+                <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=1200" alt="Video Thumbnail" class="w-full h-full object-cover">
+                <div class="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/20 transition-all cursor-pointer">
+                    <div class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center pl-1 hover:scale-110 transition-transform">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="white"><path d="m6 19 9-7-9-7v14z"></path></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Video Info -->
+            <div class="mt-4">
+                <h1 class="text-xl font-bold line-clamp-2">Wie man eine Streaming-Plattform mit nur HTML und Tailwind CSS baut - 2026 Tutorial</h1>
+                
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mt-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-zinc-700 overflow-hidden">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Channel Avatar">
+                        </div>
+                        <div>
+                            <p class="font-bold">SM Dev Channel</p>
+                            <p class="text-xs text-zinc-400">1.2 Mio. Abonnenten</p>
+                        </div>
+                        <button id="subBtn" onclick="toggleSubscribe()" class="ml-4 bg-white text-black px-4 py-2 rounded-full font-medium hover:bg-zinc-200 transition-colors">Abonnieren</button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <div class="flex bg-zinc-800 rounded-full overflow-hidden">
+                            <button onclick="handleLike(true)" id="likeBtn" class="flex items-center gap-2 px-4 py-2 hover:bg-zinc-700 transition-colors border-r border-zinc-700">
+                                <svg id="likeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22V11"></path><path d="M2 10.5a2.5 2.5 0 0 1 5 0V11h10a2 2 0 0 1 2 2v2a2 2 0 0 1-.5 1.3L16 20.5a3 3 0 0 1-2.2 1.5H8.5a2.5 2.5 0 0 1-1.5-4.5V11"></path><path d="M18 10V5a3 3 0 0 0-3-3H9a3 3 0 0 0-3 3v2"></path></svg>
+                                <span id="likeCount">42k</span>
+                            </button>
+                            <button onclick="handleLike(false)" id="dislikeBtn" class="px-4 py-2 hover:bg-zinc-700 transition-colors">
+                                <svg id="dislikeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2v11"></path><path d="M22 13.5a2.5 2.5 0 0 0-5 0V13H7a2 2 0 0 0-2 2v2a2 2 0 0 0 .5 1.3L9 22.5a3 3 0 0 0 2.2 1.5h5.3a2.5 2.5 0 0 0 1.5-4.5V13"></path><path d="M6 14V9a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v2"></path></svg>
+                            </button>
+                        </div>
+                        <button class="bg-zinc-800 flex items-center gap-2 px-4 py-2 rounded-full hover:bg-zinc-700 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" x2="12" y1="2" y2="15"></line></svg>
+                            Teilen
+                        </button>
+                        <button class="bg-zinc-800 p-2 rounded-full hover:bg-zinc-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description Box -->
+            <div class="mt-4 bg-zinc-800 rounded-xl p-3 text-sm cursor-pointer hover:bg-zinc-700/80 transition-colors">
+                <div class="font-bold flex gap-2">
+                    <span>156.230 Aufrufe</span>
+                    <span>vor 2 Stunden</span>
+                </div>
+                <p class="mt-1">In diesem Video zeigen wir euch, wie man ein modernes Frontend für eine Video-Plattform baut...</p>
+                <button class="mt-2 font-bold">Mehr anzeigen</button>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="mt-6">
+                <h3 class="text-xl font-bold mb-4">428 Kommentare</h3>
+                
+                <!-- Input -->
+                <div class="flex gap-4 mb-8">
+                    <div class="w-10 h-10 rounded-full bg-blue-500 flex-shrink-0 flex items-center justify-center">U</div>
+                    <div class="flex-1">
+                        <input id="commentInput" type="text" placeholder="Einen Kommentar hinzufügen..." class="w-full bg-transparent border-b border-zinc-700 py-1 focus:border-white outline-none transition-colors">
+                        <div id="commentActions" class="hidden justify-end gap-3 mt-2">
+                            <button onclick="cancelComment()" class="px-4 py-2 hover:bg-zinc-700 rounded-full text-sm font-medium">Abbrechen</button>
+                            <button onclick="postComment()" class="px-4 py-2 bg-blue-600 rounded-full text-sm font-medium hover:bg-blue-500">Kommentieren</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comment List -->
+                <div id="commentList" class="space-y-6">
+                    <!-- Static Comment -->
+                    <div class="flex gap-4">
+                        <div class="w-10 h-10 rounded-full bg-orange-400 flex-shrink-0">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Lisa" alt="User Avatar" class="rounded-full">
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="font-bold text-sm">@CodingQueen</span>
+                                <span class="text-xs text-zinc-400">vor 1 Stunde</span>
+                            </div>
+                            <p class="text-sm">Richtig gut erklärt! Endlich mal ein sauberes Design ohne viel Schnickschnack.</p>
+                            <div class="flex items-center gap-4 mt-2">
+                                <button class="flex items-center gap-1 text-xs hover:bg-zinc-800 p-1 rounded">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 22V11"></path><path d="M2 10.5a2.5 2.5 0 0 1 5 0V11h10a2 2 0 0 1 2 2v2a2 2 0 0 1-.5 1.3L16 20.5a3 3 0 0 1-2.2 1.5H8.5a2.5 2.5 0 0 1-1.5-4.5V11"></path></svg>
+                                    12
+                                </button>
+                                <button class="text-xs font-bold hover:bg-zinc-800 p-1 rounded">Antworten</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar (Rechts) -->
+        <div class="lg:w-[400px] flex flex-col gap-3">
+            <h4 class="font-bold text-lg mb-2">Ähnliche Videos</h4>
+            
+            <!-- Video Cards -->
+            <div id="recommendedVideos">
+                <!-- Javascript will populate this -->
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- Logic for Dropdowns ---
+
+        function toggleDropdown(id) {
+            // Close other dropdowns first
+            const dropdowns = document.querySelectorAll('.dropdown-content');
+            dropdowns.forEach(d => {
+                if (d.id !== id) d.classList.remove('show');
+            });
+            
+            document.getElementById(id).classList.toggle('show');
+        }
+
+        // Close dropdowns when clicking outside
+        window.onclick = function(event) {
+            if (!event.target.closest('.relative')) {
+                const dropdowns = document.querySelectorAll('.dropdown-content');
+                dropdowns.forEach(d => d.classList.remove('show'));
+            }
+        }
+
+        // --- Logic for Buttons ---
+
+        let isSubscribed = false;
+        let liked = false;
+        let disliked = false;
+
+        function toggleSubscribe() {
+            const btn = document.getElementById('subBtn');
+            isSubscribed = !isSubscribed;
+            
+            if (isSubscribed) {
+                btn.innerText = 'Abonniert';
+                btn.classList.remove('bg-white', 'text-black');
+                btn.classList.add('bg-zinc-800', 'text-white');
+            } else {
+                btn.innerText = 'Abonnieren';
+                btn.classList.add('bg-white', 'text-black');
+                btn.classList.remove('bg-zinc-800', 'text-white');
+            }
+        }
+
+        function handleLike(isLike) {
+            const likeIcon = document.getElementById('likeIcon');
+            const dislikeIcon = document.getElementById('dislikeIcon');
+            
+            if (isLike) {
+                liked = !liked;
+                disliked = false;
+            } else {
+                disliked = !disliked;
+                liked = false;
+            }
+
+            likeIcon.setAttribute('fill', liked ? 'white' : 'none');
+            dislikeIcon.setAttribute('fill', disliked ? 'white' : 'none');
+        }
+
+        // --- Comment Logic ---
+
+        const commentInput = document.getElementById('commentInput');
+        const commentActions = document.getElementById('commentActions');
+
+        if(commentInput) {
+            commentInput.addEventListener('focus', () => {
+                commentActions.classList.remove('hidden');
+                commentActions.classList.add('flex');
+            });
+        }
+
+        function cancelComment() {
+            commentInput.value = '';
+            commentActions.classList.add('hidden');
+        }
+
+        function postComment() {
+            const text = commentInput.value.trim();
+            if (!text) return;
+
+            const list = document.getElementById('commentList');
+            const newComment = document.createElement('div');
+            newComment.className = 'flex gap-4 animate-pulse'; 
+            
+            newComment.innerHTML = `
+                <div class="w-10 h-10 rounded-full bg-blue-500 flex-shrink-0 flex items-center justify-center font-bold">U</div>
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="font-bold text-sm">@Du</span>
+                        <span class="text-xs text-zinc-400">Gerade eben</span>
+                    </div>
+                    <p class="text-sm">${text}</p>
+                    <div class="flex items-center gap-4 mt-2">
+                        <button class="flex items-center gap-1 text-xs hover:bg-zinc-800 p-1 rounded">
+                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 22V11"></path><path d="M2 10.5a2.5 2.5 0 0 1 5 0V11h10a2 2 0 0 1 2 2v2a2 2 0 0 1-.5 1.3L16 20.5a3 3 0 0 1-2.2 1.5H8.5a2.5 2.5 0 0 1-1.5-4.5V11"></path></svg>
+                             0
+                        </button>
+                        <button class="text-xs font-bold hover:bg-zinc-800 p-1 rounded">Antworten</button>
+                    </div>
+                </div>
+            `;
+
+            list.prepend(newComment);
+            setTimeout(() => newComment.classList.remove('animate-pulse'), 1000);
+            cancelComment();
+        }
+
+        // --- Load Recommended Videos ---
+        const recommendedData = [
+            { title: "HTML Tipps für Anfänger", channel: "WebWizard", views: "12k", time: "vor 5 Tagen", img: "https://images.unsplash.com/photo-1587620962725-abab7fe55159?auto=format&fit=crop&q=80&w=400" },
+            { title: "Die besten Tailwind Tricks", channel: "CSS Master", views: "89k", time: "vor 2 Wochen", img: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=400" },
+            { title: "Warum Dark Mode besser ist", channel: "UX Design", views: "210k", time: "vor 1 Monat", img: "https://images.unsplash.com/photo-1550439062-609e1531270e?auto=format&fit=crop&q=80&w=400" },
+            { title: "Setup 2026: Mein Arbeitsplatz", channel: "TechFlow", views: "45k", time: "vor 3 Tagen", img: "https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?auto=format&fit=crop&q=80&w=400" }
+        ];
+
+        function loadRecommended() {
+            const container = document.getElementById('recommendedVideos');
+            if(!container) return;
+            container.innerHTML = recommendedData.map(video => `
+                <div class="flex gap-2 group cursor-pointer mb-3">
+                    <div class="relative w-40 h-24 flex-shrink-0 rounded-lg overflow-hidden">
+                        <img src="${video.img}" alt="Thumbnail" class="w-full h-full object-cover">
+                        <span class="absolute bottom-1 right-1 bg-black text-white text-[10px] px-1 rounded">12:04</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <h5 class="text-sm font-bold line-clamp-2 leading-tight group-hover:text-blue-400 transition-colors">${video.title}</h5>
+                        <p class="text-xs text-zinc-400 mt-1">${video.channel}</p>
+                        <p class="text-[11px] text-zinc-400">${video.views} Aufrufe • ${video.time}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = loadRecommended;
+
+    </script>
+</body>
+</html>
